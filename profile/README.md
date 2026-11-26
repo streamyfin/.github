@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-github-banner.png" alt="Streamyfin" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-light.svg">
+    <img src="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-light.svg" alt="Streamyfin" width="100%">
+  </picture>
 </p>
 
 <p align="center">
