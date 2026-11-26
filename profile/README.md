@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-light.svg">
-    <img src="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-light.svg" alt="Streamyfin" width="100%">
+    <img src="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-logo-light.svg" alt="Streamyfin" width="65%">
   </picture>
 </p>
 
