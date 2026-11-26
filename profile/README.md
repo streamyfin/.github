@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/streamyfin/streamyfin/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/streamyfin/streamyfin?style=flat-square"></a>&nbsp;
+  <a href="https://github.com/streamyfin/streamyfin"><img alt="GitHub Stars" src="https://flat.badgen.net/github/stars/streamyfin/streamyfin"></a>&nbsp;
   <img alt="Downloads" src="https://img.shields.io/github/downloads/streamyfin/streamyfin/total?style=flat-square">&nbsp;
-  <a href="https://github.com/streamyfin/streamyfin/issues"><img alt="Issues" src="https://img.shields.io/github/issues/streamyfin/streamyfin?style=flat-square"></a>&nbsp;
+  <a href="https://github.com/streamyfin/streamyfin/issues"><img alt="Issues" src="https://flat.badgen.net/github/open-issues/streamyfin/streamyfin"></a>&nbsp;
   <a href="https://discord.gg/aJvAYeycyY"><img alt="Streamyfin Discord" src="https://img.shields.io/badge/Discord-Streamyfin-blue?style=flat-square&logo=discord"></a>&nbsp;
   <a href="https://www.reddit.com/r/JellyfinCommunity/"><img alt="JellyfinCommunity" src="https://img.shields.io/badge/Reddit-JellyfinCommunity-orange?style=flat-square&logo=reddit"></a>
 </p>
@@ -54,4 +54,5 @@ For inquiries or support, open an issue in the relevant repository or join us on
 
 ## ⚠️ Disclaimer
 
-Piracy is not allowed in any form. Streamyfin is for streaming your own media. Piracy-related discussion is banned in all our spaces.
+> [!WARNING]
+> Piracy is not allowed in any form. Streamyfin is for streaming your own media. Piracy-related discussion is banned in all our spaces.
