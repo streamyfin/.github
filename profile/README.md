@@ -14,7 +14,7 @@
   <a href="https://www.reddit.com/r/JellyfinCommunity/"><img alt="JellyfinCommunity" src="https://img.shields.io/badge/Reddit-JellyfinCommunity-orange?style=flat-square&logo=reddit"></a>
 </p>
 
-<h3 align="center"><em>A modern Jellyfin player and tools built to elevate your personal streaming experience</em></h3>
+<h3 align="center"><em>Your Jellyfin library, beautifully at home on every screen</em></h3>
 
 ---
 
