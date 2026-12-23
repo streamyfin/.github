@@ -31,7 +31,7 @@
 | **[Cast receiver](https://github.com/streamyfin/streamyfin-cast)** | The page your Chromecast opens when you cast from the app. Nothing to install. |
 | **[Documentation](https://streamyfin.github.io/Streamyfin-documentation/)** | Guides for users, server admins and contributors ([source](https://github.com/streamyfin/Streamyfin-documentation)). |
 | **[Website](https://streamyfin.app)** | What the app does and where to download it ([source](https://github.com/streamyfin/streamyfin.app)). |
-| **[Discord bot](https://github.com/streamyfin/streamyfin-discord-bot)** | Links our Discord server with GitHub: issues, feature requests and project news. |
+| **[Discord bot](https://github.com/streamyfin/streamyfin-discord-bot)** | Links our Discord server with GitHub: issues, feature requests, roadmap and stats. |
 
 ## 💬 Questions and bugs
 

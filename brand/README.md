@@ -151,6 +151,18 @@ comparison with another client.
 
 Use the name-only banner when the README writes its own sentence just below it, so nothing is said twice.
 
+### READMEs
+
+Every repository opens the same way, so people know where they are:
+
+1. `streamyfin-github-banner.png`, full width, read from the root of this repository.
+2. The name of the project as the title, centered. The app and the organization page write the sentence instead.
+3. One line that says what it is and who it is for.
+4. A few flat badges, only those that help: release, Discord, Reddit.
+
+Then the sections that apply, in this order: what it does, install or run it, contribute, questions and bugs, license.
+Only write what is true today, and link to the documentation rather than copy it.
+
 ### Store screenshots
 
 ![Empty iPhone frame](exports/stores/frames/frame-iphone-1290x2796.png)
