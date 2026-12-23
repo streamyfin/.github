@@ -84,6 +84,7 @@ export const markAt = (x: number, y: number, h: number, variant: Variant = "colo
   `<g transform="translate(${n(x)} ${n(y)}) scale(${(h / MARK_H).toFixed(5)})">${markArt(variant, tone)}${extra}</g>`;
 
 // ---- Text, always outlined ----
+const escapeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export type Weight = "Regular" | "Medium" | "SemiBold" | "Bold";
 const fonts = new Map<Weight, any>();
 const font = (w: Weight) => {
@@ -103,8 +104,8 @@ function outline(text: string, weight: Weight, tracking: number) {
     const pos = run.positions[i];
     d += g.path.scale(k, -k).translate((x + pos.xOffset) * k, -pos.yOffset * k).toSVG();
     if (g.path.commands.length) {
-      left = Math.min(left, (x + g.bbox.minX) * k);
-      right = Math.max(right, (x + g.bbox.maxX) * k);
+      left = Math.min(left, (x + pos.xOffset + g.bbox.minX) * k);
+      right = Math.max(right, (x + pos.xOffset + g.bbox.maxX) * k);
       desc = Math.max(desc, -g.bbox.minY * k);
     }
     x += pos.xAdvance + tracking * f.unitsPerEm;
@@ -117,7 +118,7 @@ export function text(x: number, y: number, s: string, o: { size: number; weight?
   const t = outline(s, o.weight ?? "Regular", 0);
   const k = o.size / 1000;
   const shift = o.anchor === "middle" ? t.width / 2 : o.anchor === "end" ? t.width : 0;
-  return `<path aria-label="${s}" fill="${o.fill ?? C.muted}" transform="translate(${n(x - (t.left + shift) * k)} ${n(y)}) scale(${k.toFixed(5)})" d="${t.d}"/>`;
+  return `<path aria-label="${escapeXml(s)}" fill="${o.fill ?? C.muted}" transform="translate(${n(x - (t.left + shift) * k)} ${n(y)}) scale(${k.toFixed(5)})" d="${t.d}"/>`;
 }
 export const textWidth = (s: string, size: number, weight: Weight = "Regular") => (outline(s, weight, 0).width * size) / 1000;
 
@@ -163,7 +164,8 @@ export const ground = (w: number, h: number, tone: Tone = "dark") =>
 // ---- Files ----
 export function doc(w: number, h: number, body: string, o: { defs?: string; title?: string } = {}) {
   const defs = [body.includes("url(#sf-inner)") ? MARK_DEFS : "", body.includes("url(#sf-halo") ? HALO_DEFS : "", o.defs ?? ""].filter(Boolean).join("\n");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}" role="img" aria-label="${o.title ?? "Streamyfin"}">\n<title>${o.title ?? "Streamyfin"}</title>\n${defs ? `<defs>\n${defs}\n</defs>\n` : ""}${body}\n</svg>\n`;
+  const title = escapeXml(o.title ?? "Streamyfin");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}" role="img" aria-label="${title}">\n<title>${title}</title>\n${defs ? `<defs>\n${defs}\n</defs>\n` : ""}${body}\n</svg>\n`;
 }
 export function save(path: string, data: string | Uint8Array) {
   const out = resolve(ROOT, path);
