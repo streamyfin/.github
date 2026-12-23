@@ -130,10 +130,13 @@ const nameAt = (x: number, base: number, cap: number, fill: string) => {
 export type LockOpts = { variant?: Variant; tone?: Tone; extra?: string };
 const nameFill = (o: LockOpts) => (o.variant === "mono" ? monoOn(o.tone ?? "dark") : inkOn(o.tone ?? "dark"));
 export const horizontalWidth = (H: number) => H * RATIO + GAP * H + (NAME.width * CAP * H) / NAME.cap;
-export function horizontal(x: number, y: number, H: number, o: LockOpts = {}) {
+/** The name of the horizontal lockup, without its mark. */
+export function horizontalName(x: number, y: number, H: number, o: LockOpts = {}) {
   const cap = CAP * H;
-  return markAt(x, y, H, o.variant, o.tone, o.extra) + "\n" + nameAt(x + H * RATIO + GAP * H, y + (H + cap) / 2, cap, nameFill(o));
+  return nameAt(x + H * RATIO + GAP * H, y + (H + cap) / 2, cap, nameFill(o));
 }
+export const horizontal = (x: number, y: number, H: number, o: LockOpts = {}) =>
+  markAt(x, y, H, o.variant, o.tone, o.extra) + "\n" + horizontalName(x, y, H, o);
 export function verticalSize(H: number) {
   const s = (STACK_CAP * H) / NAME.cap;
   return { w: NAME.width * s, h: H * (1 + STACK_GAP + STACK_CAP) + NAME.desc * s };

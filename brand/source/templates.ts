@@ -1,5 +1,5 @@
 // One function per surface. Each returns a complete SVG at the exact size asked by the surface.
-import { C, centredMark, doc, ground, halo, horizontal, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, TAG_L1, TAG_L2, TAGLINE, text, textWidth, type Tone, type Variant } from "./brand";
+import { C, centredMark, doc, ground, halo, horizontal, horizontalName, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, TAG_L1, TAG_L2, TAGLINE, text, textWidth, type Tone, type Variant } from "./brand";
 import { HAT_ON_MARK } from "./season";
 
 const markW = (H: number) => (H * MARK_W) / MARK_H;
@@ -41,15 +41,20 @@ export function avatar(o: { hat?: boolean; plain?: boolean; H?: number } = {}) {
 export const appIcon = () => doc(512, 512, `<rect width="512" height="512" fill="#2E2E2E"/>` + centredMark(256, 256, 286));
 /** Opaque square for touch icons and web manifests. The maskable one is smaller, to fit the safe circle. */
 export const touchIcon = (H = 348) => doc(512, 512, ground(512, 512) + markAt(256 - markW(H) / 2 + H * 0.035, 256 - H / 2, H));
-/** Lockup for the Cast receiver: over any backdrop, so white name and a soft shadow, as its banner has today. */
+/**
+ * Lockup for the Cast receiver: over any backdrop, so white name and a soft shadow, as its banner has always had.
+ * The wide glow is for the white name only, and the right margin leaves it room: a blur cut by the edge of the
+ * picture shows as a box on a light backdrop.
+ */
 export function castBanner() {
-  const P = 21, w = horizontalWidth(MARK_H) + 2 * P, h = MARK_H + 2 * P;
-  const art = horizontal(P, P, MARK_H).replaceAll(`fill="${C.fg}"`, `fill="${C.white}"`);
+  const P = 21, RIGHT = 53, w = P + horizontalWidth(MARK_H) + RIGHT, h = MARK_H + 2 * P;
+  const name = horizontalName(P, P, MARK_H).replaceAll(`fill="${C.fg}"`, `fill="${C.white}"`);
   const box = `filterUnits="userSpaceOnUse" x="0" y="0" width="${Math.ceil(w)}" height="${h}" color-interpolation-filters="sRGB"`;
   const defs = `<filter id="contact" ${box}><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer></filter>
 <filter id="glow" ${box}><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer></filter>
-<g id="lockup">${art}</g>`;
-  return doc(w, h, `<use href="#lockup" filter="url(#glow)"/><use href="#lockup" filter="url(#contact)"/><use href="#lockup"/>`, { defs: `${MARK_DEFS}\n${defs}` });
+<g id="name">${name}</g>
+<g id="lockup">${markAt(P, P, MARK_H)}<use href="#name"/></g>`;
+  return doc(w, h, `<use href="#name" filter="url(#glow)"/><use href="#lockup" filter="url(#contact)"/><use href="#lockup"/>`, { defs: `${MARK_DEFS}\n${defs}` });
 }
 /** Square transparent tile, for favicons. The mark touches top and bottom. */
 export const favicon = (variant: Variant = "color") => doc(512, 512, markAt((512 - markW(496)) / 2, 8, 496, variant));
