@@ -55,7 +55,7 @@ const groups: Record<string, () => void> = {
     out("favicon/web-app-maskable-512.png", T.touchIcon(286), 512, 512);
   },
   tv() {
-    out("tv/android-tv-banner-320x180.png", T.androidTv(), 320, 180);
+    out("tv/android-tv-banner-640x360.png", T.androidTv(), 640, 360);
     out("tv/top-shelf-1920x720.png", T.topShelf(), 1920, 720);
     out("tv/top-shelf-wide-2320x720.png", T.topShelfWide(), 2320, 720);
   },

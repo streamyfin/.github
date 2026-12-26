@@ -189,9 +189,93 @@ const GROUND_TAG = /<rect width="[\d.]+" height="[\d.]+" fill="(#171717|#FFFFFF)
 const DITHER = 5;
 const dither = (x: number, y: number) => ((2 * x + y) % DITHER) / DITHER - (DITHER - 1) / (2 * DITHER);
 
+/** Random noise, one level at most either way, the same on every run. */
+function noise() {
+  let seed = 1;
+  const rand = () => {
+    seed = (seed * 48271) % 2147483647;
+    return seed / 2147483647;
+  };
+  return () => rand() + rand() - 1;
+}
+
+// ---- Gradients of the mark ----
+const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+/** One plain color per gradient: no blend of two of them gives a third. */
+const KEYS = { inner: "#0000FF", tongue: "#00FF00", ring: "#FF0000", wave: "#FFFF00" };
+const GRADIENTS = Object.entries(KEYS).map(([id, key]) => {
+  const m = MARK_DEFS.match(new RegExp(`id="sf-${id}".*? x1="(.+?)" y1="(.+?)" x2="(.+?)" y2="(.+?)"><stop stop-color="(.+?)"/><stop offset="1" stop-color="(.+?)"`))!;
+  const [x1, y1, x2, y2] = m.slice(1, 5).map(Number);
+  return { id, key, code: Number.parseInt(key.slice(1), 16), x1, y1, dx: x2 - x1, dy: y2 - y1, from: channels(m[5]), to: channels(m[6]) };
+});
+
+/** [a, b, c, d, e, f] as in SVG: x' = ax + cy + e, y' = bx + dy + f. */
+type Matrix = [number, number, number, number, number, number];
+const times = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix =>
+  [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f];
+function matrixOf(transform: string): Matrix {
+  let out: Matrix = [1, 0, 0, 1, 0, 0];
+  for (const [, name, args] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const [p, q] = args.trim().split(/[\s,]+/).map(Number);
+    const r = (p * Math.PI) / 180;
+    if (name === "translate") out = times(out, [1, 0, 0, 1, p, q ?? 0]);
+    else if (name === "scale") out = times(out, [p, 0, 0, q ?? p, 0, 0]);
+    else if (name === "rotate" && q === undefined) out = times(out, [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0]);
+    else throw new Error(`transform not handled: ${name}(${args})`);
+  }
+  return out;
+}
+
+/** The four paths of a color mark, whole. A caption is escaped, so it cannot look like them. */
+const COLOR_MARK = Object.keys(KEYS).map((id) => `<path fill="url\\(#sf-${id}\\)"[^>]*>`).join("\\s*");
+/** Each color mark of a drawing: the span of its paths in the text, and its matrix. */
+function colorMarks(svg: string) {
+  const stack: Matrix[] = [[1, 0, 0, 1, 0, 0]];
+  const marks: { start: number; end: number; matrix: Matrix }[] = [];
+  for (const m of svg.matchAll(new RegExp(`<g\\b([^>]*)>|</g>|${COLOR_MARK}`, "g"))) {
+    if (m[0] === "</g>") stack.pop();
+    else if (m[0].startsWith("<g")) stack.push(times(stack.at(-1)!, matrixOf(m[1].match(/ transform="([^"]*)"/)?.[1] ?? "")));
+    else marks.push({ start: m.index, end: m.index + m[0].length, matrix: stack.at(-1)! });
+  }
+  return marks;
+}
+
 /**
- * SVG to PNG. An 8-bit halo on a dark ground shows bands, so the halo is computed in
- * floating point and rounded with an ordered dither.
+ * Pixels of a drawing, premultiplied RGBA. resvg rounds a gradient to 8 bits, which leaves
+ * wide bands on the mark, so its gradients are computed again in floating point and
+ * rounded with `offset`. Only the pixels that one gradient covers whole change: the edges
+ * and the transparency stay as resvg draws them.
+ */
+function paint(svg: string, width: number | undefined, offset: (x: number, y: number) => number) {
+  const image = raster(svg, width);
+  const { width: w, height: h } = image;
+  const px = Buffer.from(image.pixels);
+  const k = w / Number(svg.match(/viewBox="0 0 ([\d.]+)/)![1]);
+  for (const { start, end, matrix: [a, b, c, d, e, f] } of colorMarks(svg)) {
+    let flat = svg.slice(start, end);
+    for (const g of GRADIENTS) flat = flat.replace(`url(#sf-${g.id})`, g.key);
+    const owner = raster(svg.slice(0, start) + flat + svg.slice(end), width).pixels;
+    const det = a * d - b * c;
+    for (let y = 0, i = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, i += 4) {
+        if (owner[i + 3] !== 255) continue;
+        const code = (owner[i] << 16) | (owner[i + 1] << 8) | owner[i + 2];
+        const g = GRADIENTS.find((one) => one.code === code);
+        if (!g) continue;
+        const X = (x + 0.5) / k - e, Y = (y + 0.5) / k - f;
+        const u = (d * X - c * Y) / det - g.x1, v = (a * Y - b * X) / det - g.y1;
+        const t = Math.max(0, Math.min(1, (u * g.dx + v * g.dy) / (g.dx * g.dx + g.dy * g.dy)));
+        const o = offset(x, y);
+        for (let n = 0; n < 3; n++) px[i + n] = Math.max(0, Math.min(255, Math.round(g.from[n] + (g.to[n] - g.from[n]) * t + o)));
+      }
+    }
+  }
+  return { w, h, k, px };
+}
+
+/**
+ * SVG to PNG. An 8-bit gradient shows bands, on the mark and above all on a dark halo, so
+ * both are computed in floating point and rounded with an ordered dither.
  *
  * `grain` rounds with random noise instead, the same on every run. The file is three times
  * heavier. Use it for an image that pages show smaller than it is: scaling down averages
@@ -199,52 +283,56 @@ const dither = (x: number, y: number) => ((2 * x + y) % DITHER) / DITHER - (DITH
  */
 export function png(svg: string, width?: number, o: { grain?: boolean } = {}): Uint8Array {
   const halos = [...svg.matchAll(HALO_TAG)];
-  if (halos.length !== 1 || !GROUND_TAG.test(svg)) return raster(svg, width).asPng();
+  const offset = o.grain ? noise() : dither;
+  if (halos.length !== 1 || !GROUND_TAG.test(svg)) {
+    if (!colorMarks(svg).length) return raster(svg, width).asPng();
+    const { w, h, px } = paint(svg, width, offset);
+    // PNG wants straight alpha: same rounding as resvg.
+    for (let i = 0; i < px.length; i += 4) {
+      const a = px[i + 3];
+      if (a && a < 255) for (let c = 0; c < 3; c++) px[i + c] = Math.min(255, Math.floor(px[i + c] / (a / 255) + 0.5));
+    }
+    return encode(w, h, px, 4);
+  }
   const [, cx, cy, r] = halos[0].map(Number);
   const tone = halos[0][4] as Tone;
   const base = tone === "dark" ? 0x17 : 0xff;
-  const tint = [1, 3, 5].map((i) => Number.parseInt(HALO[tone].color.slice(i, i + 2), 16));
-  const art = raster(svg.replace(halos[0][0], "").replace(GROUND_TAG, ""), width);
-  const k = art.width / Number(svg.match(/viewBox="0 0 ([\d.]+)/)![1]);
-  const px = art.pixels; // premultiplied RGBA
-  const rgb = new Uint8Array(art.width * art.height * 3);
-  let seed = 1;
-  const rand = () => {
-    seed = (seed * 48271) % 2147483647;
-    return seed / 2147483647;
-  };
+  const tint = channels(HALO[tone].color);
+  const { w, h, k, px } = paint(svg.replace(halos[0][0], "").replace(GROUND_TAG, ""), width, offset);
+  const rgb = new Uint8Array(w * h * 3);
+  const back = o.grain ? noise() : dither;
   const strength = (d: number) => {
     const j = FALLOFF.findIndex(([o]) => o >= d);
     if (j < 1) return j === 0 ? HALO[tone].peak : 0;
     const [o0, a0] = FALLOFF[j - 1], [o1, a1] = FALLOFF[j];
     return HALO[tone].peak * (a0 + ((a1 - a0) * (d - o0)) / (o1 - o0));
   };
-  for (let y = 0, i = 0; y < art.height; y++) {
-    for (let x = 0; x < art.width; x++, i++) {
+  for (let y = 0, i = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, i++) {
       const a = strength(Math.hypot((x + 0.5) / k - cx, (y + 0.5) / k - cy) / r);
-      const offset = !o.grain ? dither(x, y) : a > 0 ? rand() + rand() - 1 : 0;
+      const shift = o.grain && a <= 0 ? 0 : back(x, y);
       const keep = 1 - px[i * 4 + 3] / 255;
       for (let c = 0; c < 3; c++) {
-        const back = base + (tint[c] - base) * a + offset;
-        rgb[i * 3 + c] = Math.max(0, Math.min(255, Math.round(px[i * 4 + c] + back * keep)));
+        const ground = base + (tint[c] - base) * a + shift;
+        rgb[i * 3 + c] = Math.max(0, Math.min(255, Math.round(px[i * 4 + c] + ground * keep)));
       }
     }
   }
-  return encodeRgb(art.width, art.height, rgb);
+  return encode(w, h, rgb, 3);
 }
 
 /**
- * Plain 8-bit RGB PNG. One filter for the whole image, none or left neighbour, whichever
+ * Plain 8-bit PNG, RGB or RGBA. One filter for the whole image, none or left neighbour, whichever
  * is smaller: changing filter from row to row would break the repeats of the dither.
  */
-function encodeRgb(w: number, h: number, rgb: Uint8Array): Uint8Array {
-  const stride = w * 3;
+function encode(w: number, h: number, px: Uint8Array, bytes: 3 | 4): Uint8Array {
+  const stride = w * bytes;
   const pack = (filter: 0 | 1) => {
     const raw = Buffer.alloc((stride + 1) * h);
     for (let y = 0; y < h; y++) {
       const from = y * stride, to = y * (stride + 1) + 1;
       raw[to - 1] = filter;
-      for (let i = 0; i < stride; i++) raw[to + i] = rgb[from + i] - (filter && i >= 3 ? rgb[from + i - 3] : 0);
+      for (let i = 0; i < stride; i++) raw[to + i] = px[from + i] - (filter && i >= bytes ? px[from + i - bytes] : 0);
     }
     return deflateSync(raw, { level: 9, memLevel: 9 });
   };
@@ -261,6 +349,6 @@ function encodeRgb(w: number, h: number, rgb: Uint8Array): Uint8Array {
   const head = Buffer.alloc(13);
   head.writeUInt32BE(w, 0);
   head.writeUInt32BE(h, 4);
-  head.set([8, 2, 0, 0, 0], 8);
+  head.set([8, bytes === 4 ? 6 : 2, 0, 0, 0], 8);
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", data), chunk("IEND", new Uint8Array())]);
 }
