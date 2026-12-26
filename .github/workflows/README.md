@@ -35,7 +35,8 @@ jobs:
   name to give to a branch rule.
 - `dependency-review.yml` needs the dependency graph, in the security settings of the
   repository. `codeql.yml` needs the default setup of CodeQL to be off,
-  and a public repository: a private one would also have to give `actions: read`.
+  and a public repository: on a private one CodeQL also needs `actions: read`, which this
+  workflow does not ask for.
 
 ## Use the Renovate base
 
