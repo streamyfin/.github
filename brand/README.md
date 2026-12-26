@@ -142,7 +142,7 @@ comparison with another client.
 | Website share image | `exports/share/share-site-1200x630.png` | 1200 × 630 |
 | Avatar, GitHub and Discord | `exports/avatar/avatar-512.png` | 512 × 512 |
 | Favicons, touch and web app icons | `exports/favicon/` | 16 to 512 |
-| Android TV launcher banner | `exports/tv/android-tv-banner-320x180.png` | 320 × 180 |
+| Android TV launcher banner | `exports/tv/android-tv-banner-640x360.png` | 640 × 360, sharp in 4K and smooth in 1080p |
 | Apple TV Top Shelf | `exports/tv/top-shelf-*.png` | 1920 × 720 and 2320 × 720, each also at 2x |
 | Google Play icon, feature graphic, TV banner | `exports/stores/google-play-*.png` | 512 × 512, 1024 × 500, 1280 × 720 |
 | Plugin image in the Jellyfin catalog | `exports/plugin/plugin-1920x1080.png` | 1920 × 1080 |
