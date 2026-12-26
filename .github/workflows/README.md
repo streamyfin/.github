@@ -30,6 +30,8 @@ jobs:
 
 - Call a commit of `main`, and keep `# main` after it: Renovate reads it to move the commit.
   A change made here then reaches a repository through a pull request that runs its checks.
+  Renovate opens it on the first day of the month. For a fix that cannot wait, tick the update
+  in the dependency dashboard of the repository.
 - The options of each workflow are described at the top of its file.
 - A check is named after both jobs, `PR title / Conventional Commits` here. That is the
   name to give to a branch rule.
