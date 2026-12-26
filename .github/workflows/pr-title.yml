@@ -1,0 +1,40 @@
+name: PR title
+
+# The caller must trigger on pull_request, with "edited" in its types: fixing the title
+# has to run the check again.
+on:
+  workflow_call:
+    inputs:
+      types:
+        description: Allowed types, one per line. Empty for the Conventional Commits defaults
+        type: string
+        default: ""
+      require-scope:
+        description: Refuse a title without a scope
+        type: boolean
+        default: false
+      single-commit:
+        description: On a pull request of one commit, check the message of that commit too
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  title:
+    name: Conventional Commits
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      # A squash merge takes the message of the commit, not the title, when there is only
+      # one commit: that is the setting of every repository here (COMMIT_OR_PR_TITLE).
+      - name: Check the title
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: ${{ inputs.types }}
+          requireScope: ${{ inputs.require-scope }}
+          validateSingleCommit: ${{ inputs.single-commit }}

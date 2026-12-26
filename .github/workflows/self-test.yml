@@ -1,0 +1,53 @@
+name: Self test
+
+# Runs the shared workflows of the pull request on the pull request itself, so a broken
+# one is seen here before the other repositories get it.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    paths:
+      - ".github/**"
+      - "renovate-presets/**"
+
+permissions: {}
+
+concurrency:
+  group: self-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the workflows
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+  title:
+    name: PR title
+    uses: ./.github/workflows/pr-title.yml
+    permissions:
+      pull-requests: read
+
+  review:
+    name: Dependency review
+    uses: ./.github/workflows/dependency-review.yml
+    permissions:
+      contents: read
+
+  codeql:
+    name: CodeQL
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      languages: '["actions"]'

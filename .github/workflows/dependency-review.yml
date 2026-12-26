@@ -1,0 +1,37 @@
+name: Dependency review
+
+# The caller must trigger on pull_request, and its repository must have the dependency
+# graph turned on: without it the API answers 403 and the job fails.
+on:
+  workflow_call:
+    inputs:
+      fail-on-severity:
+        description: Lowest severity that fails the check (low, moderate, high or critical)
+        type: string
+        default: high
+      fail-on-scopes:
+        description: Scopes that can fail the check, separated by commas (runtime, development, unknown)
+        type: string
+        default: runtime
+      allow-ghsas:
+        description: Advisories to let through, separated by commas (GHSA-xxxx-xxxx-xxxx)
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  review:
+    name: Vulnerable dependencies
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # No checkout: the action compares the two commits through the API.
+      - name: Compare the dependencies
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: ${{ inputs.fail-on-severity }}
+          fail-on-scopes: ${{ inputs.fail-on-scopes }}
+          allow-ghsas: ${{ inputs.allow-ghsas }}

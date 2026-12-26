@@ -1,0 +1,51 @@
+name: CodeQL
+
+# The caller chooses when it runs. Its repository must not have the default setup of
+# CodeQL turned on: GitHub refuses the results of a workflow then.
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: JSON list of the languages to scan, for example '["javascript-typescript", "actions"]'
+        type: string
+        required: true
+      queries:
+        description: Query suite (security-extended or security-and-quality)
+        type: string
+        default: security-extended
+      build-mode:
+        description: none for interpreted languages, autobuild for a compiled one
+        type: string
+        default: none
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.languages) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          queries: ${{ inputs.queries }}
+          build-mode: ${{ inputs.build-mode }}
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}

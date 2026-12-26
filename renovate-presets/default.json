@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate base for the Streamyfin repositories. A rule that serves one repository only stays in that repository.",
+  "extends": ["config:recommended"]
+}
