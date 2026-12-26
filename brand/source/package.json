@@ -1,0 +1,14 @@
+{
+  "name": "streamyfin-brand",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun masters.ts && bun exports.ts && bun figures.ts",
+    "shot": "bun shot.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "fontkit": "2.0.4",
+    "pathkit-wasm": "1.0.0"
+  }
+}
