@@ -1,5 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Shared Renovate base for the Streamyfin repositories. A rule that serves one repository only stays in that repository.",
-  "extends": ["config:recommended"]
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "This repository also holds the brand images, so its main moves without any workflow changing. Once a month is enough; the dependency dashboard can ask for the update sooner.",
+      "matchPackageNames": ["streamyfin/.github"],
+      "schedule": ["* * 1 * *"]
+    }
+  ]
 }
