@@ -6,7 +6,7 @@ and a call; the work is written here once.
 | Workflow | What it checks | Permissions the caller gives |
 | --- | --- | --- |
 | `pr-title.yml` | The title follows Conventional Commits, and so does the message of a single commit | `pull-requests: read` |
-| `dependency-review.yml` | The pull request adds no dependency with a known vulnerability | `contents: read` |
+| `dependency-review.yml` | The pull request adds no runtime dependency with a high or critical vulnerability, unless the inputs say otherwise | `contents: read` |
 | `codeql.yml` | CodeQL, for the languages given | `contents: read`, `security-events: write` |
 
 ## Call a workflow
@@ -34,7 +34,8 @@ jobs:
 - A check is named after both jobs, `PR title / Conventional Commits` here. That is the
   name to give to a branch rule.
 - `dependency-review.yml` needs the dependency graph, in the security settings of the
-  repository. `codeql.yml` needs the default setup of CodeQL to be off.
+  repository. `codeql.yml` needs the default setup of CodeQL to be off,
+  and a public repository: a private one would also have to give `actions: read`.
 
 ## Use the Renovate base
 
