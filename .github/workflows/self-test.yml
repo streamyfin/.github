@@ -37,12 +37,8 @@ jobs:
     permissions:
       pull-requests: read
 
-  review:
-    name: Dependency review
-    uses: ./.github/workflows/dependency-review.yml
-    permissions:
-      contents: read
-
+  # dependency-review.yml is left out: it needs the dependency graph, which is off here,
+  # and this repository has no package to review.
   codeql:
     name: CodeQL
     uses: ./.github/workflows/codeql.yml
