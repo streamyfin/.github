@@ -29,7 +29,7 @@
 | **[Streamyfin](https://github.com/streamyfin/streamyfin)** | The app, for iPhone, iPad, Android, Apple TV and Android TV. [Install it](https://github.com/streamyfin/streamyfin#-install). |
 | **[Jellyfin plugin](https://github.com/streamyfin/jellyfin-plugin-streamyfin)** | Optional. Sets up the app for every user from your Jellyfin server, and sends them notifications. |
 | **[Cast receiver](https://github.com/streamyfin/streamyfin-cast)** | The page your Chromecast opens when you cast from the app. Nothing to install. |
-| **[Documentation](https://streamyfin.github.io/Streamyfin-documentation/)** | Guides for users, server admins and contributors ([source](https://github.com/streamyfin/Streamyfin-documentation)). |
+| **[Documentation](https://streamyfin.github.io/streamyfin-documentation/)** | Guides for users, server admins and contributors ([source](https://github.com/streamyfin/streamyfin-documentation)). |
 | **[Website](https://streamyfin.app)** | What the app does and where to download it ([source](https://github.com/streamyfin/streamyfin.app)). |
 | **[Discord bot](https://github.com/streamyfin/streamyfin-discord-bot)** | Links our Discord server with GitHub: issues, feature requests, roadmap and stats. |
 
