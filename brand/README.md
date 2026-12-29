@@ -60,6 +60,14 @@ One exception to "no effects": over a moving picture, such as the Cast receiver,
 - Jellyfin is a separate project. Write its name in plain text, do not put its logo in our images, and do not
   suggest that it makes or endorses Streamyfin.
 
+## License of the name and logo
+
+The Streamyfin name and logo are all rights reserved. The Mozilla Public License of the app and the plugin does not
+cover them.
+
+- Anyone can use them to write about Streamyfin or to link to it.
+- A fork needs its own name and its own logo.
+
 ## Colors
 
 | Name | Value | Use |
