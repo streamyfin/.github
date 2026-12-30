@@ -28,8 +28,8 @@ export const plugin = () => doc(1920, 1080, plate(1920, 1080, 250, 350, [{ s: "P
 /** Android TV launcher tile, read from a couch: the lockup alone, as large as it can be. */
 export const androidTv = () => doc(320, 180, plate(320, 180, 54, 63));
 /** tvOS blurs and mirrors the edges, so everything stays in the middle. */
-export const topShelfWide = () => doc(2320, 720, plate(2320, 720, 230, 184, [{ s: TAGLINE, dy: 118, size: 54 }]));
-export const topShelf = () => doc(1920, 720, plate(1920, 720, 230, 184, [{ s: TAGLINE, dy: 118, size: 54 }]));
+export const topShelfWide = () => doc(2320, 720, plate(2320, 720, 230, 245));
+export const topShelf = () => doc(1920, 720, plate(1920, 720, 230, 245));
 
 /**
  * The app icon: flat #2E2E2E tile, the mark at the size phones show it. Also the avatar, the touch icon and the web
