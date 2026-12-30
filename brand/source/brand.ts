@@ -16,11 +16,6 @@ export const C = {
 } as const;
 export const FLAT = { ring: "#CF59E5", wave: "#7C20F0", inner: "#6A17F6" } as const;
 
-export const TAGLINE = "Your Jellyfin library, beautifully at home on every screen";
-export const TAG_L1 = "Your Jellyfin library,";
-export const TAG_L2 = "beautifully at home on every screen";
-export const SHORT = "Your Jellyfin, on every screen";
-
 /** Native artboard of the mark. */
 export const MARK_W = 384;
 export const MARK_H = 415;

@@ -66,7 +66,8 @@ One exception to "no effects": over a moving picture, such as the Cast receiver,
 The Streamyfin name and logo are all rights reserved. The Mozilla Public License of the app and the plugin does not
 cover them.
 
-- Anyone can use them to write about Streamyfin or to link to it.
+- Anyone can use them to write about Streamyfin or to link to it, as long as they do not change the logo or make it look
+  like we are behind their project.
 - A fork needs its own name and its own logo.
 
 ## Colors
@@ -113,7 +114,6 @@ in [`fonts/figtree/`](fonts/figtree).
 | --- | --- |
 | Bold | The name in the logo, already drawn |
 | SemiBold | Titles and store captions |
-| Medium | The sentence, when it is the main text of an image |
 | Regular | Secondary text |
 
 This is for brand images. The app and the website keep their own text fonts.
@@ -130,20 +130,19 @@ This is for brand images. The app and the website keep their own text fonts.
 
 | Version | Text | Length | Where |
 | --- | --- | --- | --- |
-| Short | Your Jellyfin, on every screen | 30 of 30 | App Store subtitle |
-| The sentence | Your Jellyfin library, beautifully at home on every screen | 58 of 80 | Google Play short description, README, website, share images |
+| The sentence | A free and open source Jellyfin client | 38 of 80 | README, organization page, website title, docs |
 | Promotion | A free and open source Jellyfin client for iPhone, iPad, Android, Apple TV and Android TV. Stream from your own server, or download and watch offline. | 150 of 170 | App Store promotional text |
 | Long | Streamyfin is a free and open source Jellyfin client. Movies and shows on iPhone, iPad, Android, Apple TV and Android TV, plus music and audiobooks on phones. Stream from your own server, or download and watch offline. | 218 | First lines of the store descriptions, GitHub profile, docs home |
 
-Use them as they are. No full stop after the first two. Text says what the app does, without "best", "ultimate" or a
+Streamyfin has no slogan. Images show the logo alone, and text says what the app is. Use the texts above as they are, with
+no full stop after the first. Text says what the app does, without "best", "ultimate" or a
 comparison with another client.
 
 ## Ready-made images
 
 | Surface | File | Size |
 | --- | --- | --- |
-| README banner, with the sentence | `exports/github/banner.png`, `banner@2x.png` | 1280 × 320, 2560 × 640 |
-| README banner, name only | `exports/github/banner-plain.png`, `banner-plain@2x.png` | 1280 × 320, 2560 × 640 |
+| README banner | `exports/github/banner.png`, `banner@2x.png` | 1280 × 320, 2560 × 640 |
 | Banner for a light page | `exports/github/banner-on-light.png` | 1280 × 320 |
 | GitHub share image | `exports/share/share-github-1280x640.png` | 1280 × 640 |
 | Website share image | `exports/share/share-site-1200x630.png` | 1200 × 630 |
@@ -155,8 +154,6 @@ comparison with another client.
 | Plugin image in the Jellyfin catalog | `exports/plugin/plugin-1920x1080.png` | 1920 × 1080 |
 | Cast receiver | `exports/cast/banner.svg`, `logo.svg` | vector |
 | Streamyfin in the Jellyfin dashboard | `exports/app/streamyfin-client-badge.png` | 691 × 746 |
-
-Use the name-only banner when the README writes its own sentence just below it, so nothing is said twice.
 
 ### READMEs
 
