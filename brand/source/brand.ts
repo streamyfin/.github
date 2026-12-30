@@ -1,5 +1,5 @@
-// Shared drawing kit for the Streamyfin identity: the mark, the name, the halo and
-// the lockups. Every other script draws from here.
+// Shared drawing kit for the Streamyfin identity: the mark, the name and the
+// lockups. Every other script draws from here.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
@@ -150,23 +150,13 @@ export function vertical(cx: number, y: number, H: number, o: LockOpts = {}) {
 export const centredMark = (cx: number, cy: number, H: number, variant: Variant = "color", tone: Tone = "dark", extra = "") =>
   markAt(cx - (H * RATIO) / 2 + OPTICAL * 1.8 * H, cy - H / 2, H, variant, tone, extra);
 
-// ---- Halo background. cx, cy: centre of the mark ----
-const HALO = {
-  dark: { color: C.primary, peak: 0.44 },
-  light: { color: C.accent, peak: 0.34 },
-} as const;
-/** Bell-shaped fall-off: a gradient with few stops shows a ring where the slope changes. */
-const FALLOFF = [[0, 1], [0.12, 0.9], [0.24, 0.68], [0.36, 0.45], [0.48, 0.27], [0.6, 0.14], [0.72, 0.065], [0.86, 0.018], [1, 0]];
-export const HALO_DEFS = (["dark", "light"] as const).map((t) =>
-  `<radialGradient id="sf-halo-${t}">${FALLOFF.map(([o, a]) => `<stop offset="${o}" stop-color="${HALO[t].color}" stop-opacity="${(a * HALO[t].peak).toFixed(3)}"/>`).join("")}</radialGradient>`).join("\n");
-export const halo = (cx: number, cy: number, r: number, tone: Tone = "dark") =>
-  `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="url(#sf-halo-${tone})"/>`;
+// ---- Background ----
 export const ground = (w: number, h: number, tone: Tone = "dark") =>
   `<rect width="${w}" height="${h}" fill="${tone === "dark" ? C.surface : C.white}"/>`;
 
 // ---- Files ----
 export function doc(w: number, h: number, body: string, o: { defs?: string; title?: string } = {}) {
-  const defs = [body.includes("url(#sf-inner)") ? MARK_DEFS : "", body.includes("url(#sf-halo") ? HALO_DEFS : "", o.defs ?? ""].filter(Boolean).join("\n");
+  const defs = [body.includes("url(#sf-inner)") ? MARK_DEFS : "", o.defs ?? ""].filter(Boolean).join("\n");
   const title = escapeXml(o.title ?? "Streamyfin");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}" role="img" aria-label="${title}">\n<title>${title}</title>\n${defs ? `<defs>\n${defs}\n</defs>\n` : ""}${body}\n</svg>\n`;
 }
@@ -178,9 +168,6 @@ export function save(path: string, data: string | Uint8Array) {
 
 const raster = (svg: string, width?: number) =>
   new Resvg(svg, { fitTo: width ? { mode: "width", value: width } : { mode: "original" }, font: { loadSystemFonts: false } }).render();
-
-const HALO_TAG = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)" fill="url\(#sf-halo-(dark|light)\)"\/>/g;
-const GROUND_TAG = /<rect width="[\d.]+" height="[\d.]+" fill="(#171717|#FFFFFF)"\/>/;
 
 /**
  * Rounding offsets, in fifths of a level, on a 5 x 5 px tile where each row is the row
@@ -274,51 +261,32 @@ function paint(svg: string, width: number | undefined, offset: (x: number, y: nu
 }
 
 /**
- * SVG to PNG. An 8-bit gradient shows bands, on the mark and above all on a dark halo, so
- * both are computed in floating point and rounded with an ordered dither.
+ * SVG to PNG. An 8-bit gradient shows bands on the mark, so it is computed in floating
+ * point and rounded with an ordered dither.
  *
- * `grain` rounds with random noise instead, the same on every run. The file is three times
- * heavier. Use it for an image that pages show smaller than it is: scaling down averages
- * the dither away and the bands come back, while a part of the noise stays.
+ * `grain` rounds with random noise instead, the same on every run. Use it for an image that
+ * pages show smaller than it is: scaling down averages the dither away and the bands come
+ * back, while a part of the noise stays.
+ *
+ * `opaque` leaves the alpha channel out: the App Store and Google Play refuse it on most images.
  */
-export function png(svg: string, width?: number, o: { grain?: boolean } = {}): Uint8Array {
-  const halos = [...svg.matchAll(HALO_TAG)];
-  const offset = o.grain ? noise() : dither;
-  if (halos.length !== 1 || !GROUND_TAG.test(svg)) {
-    if (!colorMarks(svg).length) return raster(svg, width).asPng();
-    const { w, h, px } = paint(svg, width, offset);
-    // PNG wants straight alpha: same rounding as resvg.
-    for (let i = 0; i < px.length; i += 4) {
-      const a = px[i + 3];
-      if (a && a < 255) for (let c = 0; c < 3; c++) px[i + c] = Math.min(255, Math.floor(px[i + c] / (a / 255) + 0.5));
+export function png(svg: string, width?: number, o: { grain?: boolean; opaque?: boolean } = {}): Uint8Array {
+  if (!o.opaque && !colorMarks(svg).length) return raster(svg, width).asPng();
+  const { w, h, px } = paint(svg, width, o.grain ? noise() : dither);
+  if (o.opaque) {
+    const rgb = new Uint8Array(w * h * 3);
+    for (let i = 0, j = 0; i < px.length; i += 4, j += 3) {
+      if (px[i + 3] !== 255) throw new Error("opaque: the drawing has a transparent pixel");
+      rgb.set(px.subarray(i, i + 3), j);
     }
-    return encode(w, h, px, 4);
+    return encode(w, h, rgb, 3);
   }
-  const [, cx, cy, r] = halos[0].map(Number);
-  const tone = halos[0][4] as Tone;
-  const base = tone === "dark" ? 0x17 : 0xff;
-  const tint = channels(HALO[tone].color);
-  const { w, h, k, px } = paint(svg.replace(halos[0][0], "").replace(GROUND_TAG, ""), width, offset);
-  const rgb = new Uint8Array(w * h * 3);
-  const back = o.grain ? noise() : dither;
-  const strength = (d: number) => {
-    const j = FALLOFF.findIndex(([o]) => o >= d);
-    if (j < 1) return j === 0 ? HALO[tone].peak : 0;
-    const [o0, a0] = FALLOFF[j - 1], [o1, a1] = FALLOFF[j];
-    return HALO[tone].peak * (a0 + ((a1 - a0) * (d - o0)) / (o1 - o0));
-  };
-  for (let y = 0, i = 0; y < h; y++) {
-    for (let x = 0; x < w; x++, i++) {
-      const a = strength(Math.hypot((x + 0.5) / k - cx, (y + 0.5) / k - cy) / r);
-      const shift = o.grain && a <= 0 ? 0 : back(x, y);
-      const keep = 1 - px[i * 4 + 3] / 255;
-      for (let c = 0; c < 3; c++) {
-        const ground = base + (tint[c] - base) * a + shift;
-        rgb[i * 3 + c] = Math.max(0, Math.min(255, Math.round(px[i * 4 + c] + ground * keep)));
-      }
-    }
+  // PNG wants straight alpha: same rounding as resvg.
+  for (let i = 0; i < px.length; i += 4) {
+    const a = px[i + 3];
+    if (a && a < 255) for (let c = 0; c < 3; c++) px[i + c] = Math.min(255, Math.floor(px[i + c] / (a / 255) + 0.5));
   }
-  return encode(w, h, rgb, 3);
+  return encode(w, h, px, 4);
 }
 
 /**
