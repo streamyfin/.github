@@ -49,10 +49,10 @@ const groups: Record<string, () => void> = {
     const small = [16, 32, 48].map((px) => [px, out(`favicon/favicon-${px}x${px}.png`, T.favicon(), px, px)] as [number, Uint8Array]);
     ico("favicon/favicon.ico", small);
     out("favicon/favicon-96x96.png", T.favicon(), 96, 96);
-    out("favicon/apple-touch-icon-180.png", T.touchIcon(), 180, 180);
-    out("favicon/web-app-192.png", T.touchIcon(), 192, 192);
-    out("favicon/web-app-512.png", T.touchIcon(), 512, 512);
-    out("favicon/web-app-maskable-512.png", T.touchIcon(286), 512, 512);
+    out("favicon/apple-touch-icon-180.png", T.appIcon(), 180, 180);
+    out("favicon/web-app-192.png", T.appIcon(), 192, 192);
+    out("favicon/web-app-512.png", T.appIcon(), 512, 512);
+    out("favicon/web-app-maskable-512.png", T.appIcon({ H: 286 }), 512, 512);
   },
   tv() {
     out("tv/android-tv-banner-640x360.png", T.androidTv(), 640, 360, { opaque: true });

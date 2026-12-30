@@ -115,7 +115,8 @@ This is for brand images. The app and the website keep their own text fonts.
 - **Dark is the default**: plain Surface, everything centered.
 - **On light**: plain white, the name in `#171717`.
 - No glow, gradient, pattern or picture behind the logo.
-- The avatar is the app icon, on its own `#2E2E2E` background: one picture for GitHub, Discord and Google Play.
+- The icon is the same everywhere: the one of the app, on its own `#2E2E2E` background. GitHub, Discord, Google Play and
+  home screens get the same picture. Only the favicons have no background.
 
 ## Words
 

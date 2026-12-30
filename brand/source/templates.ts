@@ -32,14 +32,15 @@ export const topShelfWide = () => doc(2320, 720, plate(2320, 720, 230, 184, [{ s
 export const topShelf = () => doc(1920, 720, plate(1920, 720, 230, 184, [{ s: TAGLINE, dy: 118, size: 54 }]));
 
 /**
- * The app icon: flat #2E2E2E tile, the mark at the size phones show it. Also the avatar, and it stays inside the
- * circle that Discord crops to. The winter one moves down and to the right, so the hat stays inside too.
+ * The app icon: flat #2E2E2E tile, the mark at the size phones show it. Also the avatar, the touch icon and the web
+ * app icons. The mark stays inside the circle that Discord crops to; with the hat, it moves down and to the right to
+ * stay inside too. The maskable web app icon takes a smaller mark, for the safe circle.
  */
-export const appIcon = (o: { hat?: boolean } = {}) =>
-  doc(512, 512, `<rect width="512" height="512" fill="#2E2E2E"/>` +
-    (o.hat ? centredMark(276, 306, 338, "color", "dark", HAT_ON_MARK) : centredMark(256, 256, 338)));
-/** Opaque square for touch icons and web manifests. The maskable one is smaller, to fit the safe circle. */
-export const touchIcon = (H = 348) => doc(512, 512, ground(512, 512) + markAt(256 - markW(H) / 2 + H * 0.035, 256 - H / 2, H));
+export const appIcon = (o: { hat?: boolean; H?: number } = {}) => {
+  const [cx, cy] = o.hat ? [276, 306] : [256, 256];
+  return doc(512, 512, `<rect width="512" height="512" fill="#2E2E2E"/>` +
+    centredMark(cx, cy, o.H ?? 338, "color", "dark", o.hat ? HAT_ON_MARK : ""));
+};
 /**
  * Lockup for the Cast receiver: over any backdrop, so white name and a soft shadow, as its banner has always had.
  * The wide glow is for the white name only, and the right margin leaves it room: a blur cut by the edge of the
