@@ -1,44 +1,43 @@
 // One function per surface. Each returns a complete SVG at the exact size asked by the surface.
-import { C, centredMark, doc, ground, halo, horizontal, horizontalName, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, TAG_L1, TAG_L2, TAGLINE, text, textWidth, type Tone, type Variant } from "./brand";
+import { C, centredMark, doc, ground, horizontal, horizontalName, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, TAG_L1, TAG_L2, TAGLINE, text, textWidth, type Tone, type Variant } from "./brand";
 import { HAT_ON_MARK } from "./season";
 
 const markW = (H: number) => (H * MARK_W) / MARK_H;
 type Line = { s: string; dy: number; size: number; weight?: "Regular" | "Medium" | "SemiBold"; fill?: string };
 
-/** Centred lockup on the halo ground, with lines of text under it. */
-function plate(w: number, h: number, H: number, y: number, r: number, lines: Line[] = [], tone: Tone = "dark") {
+/** Centred lockup on the plain ground, with lines of text under it. */
+function plate(w: number, h: number, H: number, y: number, lines: Line[] = [], tone: Tone = "dark") {
   const x = (w - horizontalWidth(H)) / 2;
-  return ground(w, h, tone) + halo(x + markW(H) / 2, y + H / 2, r, tone) + horizontal(x, y, H, { tone }) +
+  return ground(w, h, tone) + horizontal(x, y, H, { tone }) +
     lines.map((l) => text(w / 2, y + H + l.dy, l.s, { size: l.size, weight: l.weight, fill: l.fill, anchor: "middle" })).join("");
 }
 
 /** For READMEs that write their own sentence under the banner. */
-export const githubBannerPlain = () => doc(1280, 320, plate(1280, 320, 124, 98, 360));
+export const githubBannerPlain = () => doc(1280, 320, plate(1280, 320, 124, 98));
 export const githubBanner = (tone: Tone = "dark") =>
-  doc(1280, 320, plate(1280, 320, 104, 72, 340, [{ s: TAGLINE, dy: 58, size: 27, fill: tone === "dark" ? C.muted : C.mutedOnLight }], tone));
+  doc(1280, 320, plate(1280, 320, 104, 72, [{ s: TAGLINE, dy: 58, size: 27, fill: tone === "dark" ? C.muted : C.mutedOnLight }], tone));
 const shareLines = (k: number): Line[] => [
   { s: TAG_L1, dy: 98 * k, size: 46 * k, weight: "Medium", fill: C.fg },
   { s: TAG_L2, dy: 154 * k, size: 46 * k, weight: "Medium", fill: C.fg },
 ];
-export const shareSite = () => doc(1200, 630, plate(1200, 630, 150, 122, 520, [...shareLines(1), { s: "streamyfin.app", dy: 246, size: 28 }]));
-export const shareGithub = () => doc(1280, 640, plate(1280, 640, 160, 146, 540, shareLines(1.05)));
-export const googlePlay = () => doc(1024, 500, plate(1024, 500, 118, 122, 430, [
+export const shareSite = () => doc(1200, 630, plate(1200, 630, 150, 122, [...shareLines(1), { s: "streamyfin.app", dy: 246, size: 28 }]));
+export const shareGithub = () => doc(1280, 640, plate(1280, 640, 160, 146, shareLines(1.05)));
+export const googlePlay = () => doc(1024, 500, plate(1024, 500, 118, 122, [
   { s: TAG_L1, dy: 76, size: 35, weight: "Medium", fill: C.fg }, { s: TAG_L2, dy: 119, size: 35, weight: "Medium", fill: C.fg }]));
-export const plugin = () => doc(1920, 1080, plate(1920, 1080, 250, 350, 820, [{ s: "Plugin for Jellyfin", dy: 134, size: 64 }]));
+export const plugin = () => doc(1920, 1080, plate(1920, 1080, 250, 350, [{ s: "Plugin for Jellyfin", dy: 134, size: 64 }]));
 /** Android TV launcher tile, read from a couch: the lockup alone, as large as it can be. */
-export const androidTv = () => doc(320, 180, plate(320, 180, 54, 63, 160));
+export const androidTv = () => doc(320, 180, plate(320, 180, 54, 63));
 /** tvOS blurs and mirrors the edges, so everything stays in the middle. */
-export const topShelfWide = () => doc(2320, 720, plate(2320, 720, 230, 184, 760, [{ s: TAGLINE, dy: 118, size: 54 }]));
-export const topShelf = () => doc(1920, 720, plate(1920, 720, 230, 184, 760, [{ s: TAGLINE, dy: 118, size: 54 }]));
+export const topShelfWide = () => doc(2320, 720, plate(2320, 720, 230, 184, [{ s: TAGLINE, dy: 118, size: 54 }]));
+export const topShelf = () => doc(1920, 720, plate(1920, 720, 230, 184, [{ s: TAGLINE, dy: 118, size: 54 }]));
 
-/** Square avatar. The mark stays inside the circle that Discord crops to. */
-export function avatar(o: { hat?: boolean; plain?: boolean; H?: number } = {}) {
-  const H = o.H ?? (o.hat ? 262 : 286);
-  const cy = o.hat ? 282 : 256;
-  return doc(512, 512, ground(512, 512) + (o.plain ? "" : halo(256, cy, 330)) + centredMark(256, cy, H, "color", "dark", o.hat ? HAT_ON_MARK : ""));
-}
-/** The app icon as published: flat #2E2E2E tile, no halo. Shown in mock-ups only, the app keeps its own files. */
-export const appIcon = () => doc(512, 512, `<rect width="512" height="512" fill="#2E2E2E"/>` + centredMark(256, 256, 286));
+/**
+ * The app icon: flat #2E2E2E tile, the mark at the size phones show it. Also the avatar, and it stays inside the
+ * circle that Discord crops to. The winter one moves down and to the right, so the hat stays inside too.
+ */
+export const appIcon = (o: { hat?: boolean } = {}) =>
+  doc(512, 512, `<rect width="512" height="512" fill="#2E2E2E"/>` +
+    (o.hat ? centredMark(276, 306, 338, "color", "dark", HAT_ON_MARK) : centredMark(256, 256, 338)));
 /** Opaque square for touch icons and web manifests. The maskable one is smaller, to fit the safe circle. */
 export const touchIcon = (H = 348) => doc(512, 512, ground(512, 512) + markAt(256 - markW(H) / 2 + H * 0.035, 256 - H / 2, H));
 /**
@@ -66,7 +65,7 @@ export function storeShot(s: Shot) {
   const k = s.screenW / sw;
   const x = (s.w - s.screenW) / 2, H = sh * k, b = Math.round(s.screenW * (s.landscape ? 0.008 : 0.016));
   if (textWidth(s.caption, Math.min(s.w, s.h) * 0.074, "SemiBold") > s.w * 0.9) throw new Error(`caption too long for ${s.w} px: ${s.caption}`);
-  const body = ground(s.w, s.h) + halo(s.w / 2, s.top + H * 0.32, Math.max(s.w, H) * 0.62) +
+  const body = ground(s.w, s.h) +
     text(s.w / 2, s.top * (s.sub ? 0.5 : 0.6), s.caption, { size: Math.min(s.w, s.h) * 0.074, weight: "SemiBold", fill: C.fg, anchor: "middle" }) +
     (s.sub ? text(s.w / 2, s.top * 0.5 + Math.min(s.w, s.h) * 0.068, s.sub, { size: Math.min(s.w, s.h) * 0.042, anchor: "middle" }) : "") +
     `<rect x="${x - b}" y="${s.top - b}" width="${s.screenW + 2 * b}" height="${H + 2 * b}" rx="${s.radius + b}" fill="#0A0A0A" stroke="#3F3F46" stroke-width="${Math.max(2, b / 6)}"/>` +

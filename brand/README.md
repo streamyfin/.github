@@ -39,7 +39,8 @@ On the brand purple, use `mono-on-dark`.
 
 ![Clear space and minimum sizes](images/clear-space.png)
 
-- **Clear space**: keep a quarter of the triangle's height free on every side.
+- **Clear space**: keep a quarter of the triangle's height free on every side. One exception: when an avatar is cropped to
+  a circle, a fifth is enough.
 - **Minimum height on screen**: icon 16 px, one-color icon 24 px, horizontal 24 px, vertical 64 px. Under 24 px, use
   the icon alone.
 - A play triangle looks centered when it sits slightly to the right. The avatars and icons here already do that,
@@ -64,10 +65,10 @@ One exception to "no effects": over a moving picture, such as the Cast receiver,
 
 | Name | Value | Use |
 | --- | --- | --- |
-| Primary | `#9334E9` | The brand purple: buttons, the halo, purple text on white |
+| Primary | `#9334E9` | The brand purple: buttons, purple text on white |
 | Primary dark | `#7E22CE` | Hover and pressed states, small purple text on white |
 | Accent | `#C084FC` | Purple text and links on dark |
-| Surface | `#171717` | Background of every brand image, name on light |
+| Surface | `#171717` | Background of every brand image but the icon, name on light |
 | Surface raised | `#262626` | Cards and tiles on Surface |
 | Black | `#000000` | Full-screen video |
 | Foreground | `#ECEDEE` | Name and text on dark |
@@ -80,7 +81,6 @@ Contrast, by the WCAG formula. Normal text needs 4.5.
 | --- | --- | --- |
 | Foreground | Surface | 15.3 |
 | Foreground muted | Surface | 7.1 |
-| Foreground muted | Surface, at the center of the halo | 4.5 |
 | Accent | Surface | 6.8 |
 | **Primary** | **Surface** | **3.3: not for text, use Accent** |
 | Primary | White | 5.4 |
@@ -112,12 +112,10 @@ This is for brand images. The app and the website keep their own text fonts.
 
 ## Backgrounds
 
-- **Dark is the default**: Surface with a soft purple halo behind the triangle, everything centered.
-- **On light**: white, a much fainter halo, the name in `#171717`.
-- The halo is a circle of Primary at 44 % in the center (Accent at 34 % on light) that fades to nothing. It sits behind
-  the triangle, not behind the whole logo.
-- One halo per image. No other pattern, gradient or picture behind the logo.
-- The app icon keeps its own `#2E2E2E` background.
+- **Dark is the default**: plain Surface, everything centered.
+- **On light**: plain white, the name in `#171717`.
+- No glow, gradient, pattern or picture behind the logo.
+- The avatar is the app icon, on its own `#2E2E2E` background: one picture for GitHub, Discord and Google Play.
 
 ## Words
 
