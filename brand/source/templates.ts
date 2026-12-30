@@ -1,5 +1,5 @@
 // One function per surface. Each returns a complete SVG at the exact size asked by the surface.
-import { C, centredMark, doc, ground, horizontal, horizontalName, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, TAG_L1, TAG_L2, TAGLINE, text, textWidth, type Tone, type Variant } from "./brand";
+import { C, centredMark, doc, ground, horizontal, horizontalName, horizontalWidth, markAt, MARK_DEFS, MARK_H, MARK_W, text, textWidth, type Tone, type Variant } from "./brand";
 import { HAT_ON_MARK } from "./season";
 
 const markW = (H: number) => (H * MARK_W) / MARK_H;
@@ -12,18 +12,11 @@ function plate(w: number, h: number, H: number, y: number, lines: Line[] = [], t
     lines.map((l) => text(w / 2, y + H + l.dy, l.s, { size: l.size, weight: l.weight, fill: l.fill, anchor: "middle" })).join("");
 }
 
-/** For READMEs that write their own sentence under the banner. */
-export const githubBannerPlain = () => doc(1280, 320, plate(1280, 320, 124, 98));
-export const githubBanner = (tone: Tone = "dark") =>
-  doc(1280, 320, plate(1280, 320, 104, 72, [{ s: TAGLINE, dy: 58, size: 27, fill: tone === "dark" ? C.muted : C.mutedOnLight }], tone));
-const shareLines = (k: number): Line[] => [
-  { s: TAG_L1, dy: 98 * k, size: 46 * k, weight: "Medium", fill: C.fg },
-  { s: TAG_L2, dy: 154 * k, size: 46 * k, weight: "Medium", fill: C.fg },
-];
-export const shareSite = () => doc(1200, 630, plate(1200, 630, 150, 122, [...shareLines(1), { s: "streamyfin.app", dy: 246, size: 28 }]));
-export const shareGithub = () => doc(1280, 640, plate(1280, 640, 160, 146, shareLines(1.05)));
-export const googlePlay = () => doc(1024, 500, plate(1024, 500, 118, 122, [
-  { s: TAG_L1, dy: 76, size: 35, weight: "Medium", fill: C.fg }, { s: TAG_L2, dy: 119, size: 35, weight: "Medium", fill: C.fg }]));
+// Banners and share images show the logo alone, without a slogan.
+export const githubBanner = (tone: Tone = "dark") => doc(1280, 320, plate(1280, 320, 124, 98, [], tone));
+export const shareSite = () => doc(1200, 630, plate(1200, 630, 180, 225));
+export const shareGithub = () => doc(1280, 640, plate(1280, 640, 190, 225));
+export const googlePlay = () => doc(1024, 500, plate(1024, 500, 150, 175));
 export const plugin = () => doc(1920, 1080, plate(1920, 1080, 250, 350, [{ s: "Plugin for Jellyfin", dy: 134, size: 64 }]));
 /** Android TV launcher tile, read from a couch: the lockup alone, as large as it can be. */
 export const androidTv = () => doc(320, 180, plate(320, 180, 54, 63));

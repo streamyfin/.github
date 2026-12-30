@@ -2,10 +2,9 @@
   <a href="https://streamyfin.app"><img src="https://raw.githubusercontent.com/streamyfin/.github/refs/heads/main/streamyfin-github-banner.png" alt="Streamyfin" width="100%"></a>
 </p>
 
-<h3 align="center">Your Jellyfin library, beautifully at home on every screen</h3>
+<h3 align="center">A free and open source Jellyfin client</h3>
 
 <p align="center">
-  Streamyfin is a free and open source Jellyfin client.<br>
   Movies and shows on iPhone, iPad, Android, Apple TV and Android TV, plus music and audiobooks on phones.<br>
   Stream from your own server, or download and watch offline.
 </p>

@@ -37,8 +37,6 @@ const groups: Record<string, () => void> = {
     out("github/banner.png", T.githubBanner(), 1280, 320, { grain: true, opaque: true });
     out("github/banner@2x.png", T.githubBanner(), 2560, 640, { grain: true, opaque: true });
     out("github/banner-on-light.png", T.githubBanner("light"), 1280, 320, { grain: true, opaque: true });
-    out("github/banner-plain.png", T.githubBannerPlain(), 1280, 320, { grain: true, opaque: true });
-    out("github/banner-plain@2x.png", T.githubBannerPlain(), 2560, 640, { grain: true, opaque: true });
     out("share/share-github-1280x640.png", T.shareGithub(), 1280, 640, { grain: true, opaque: true });
     out("share/share-site-1200x630.png", T.shareSite(), 1200, 630, { grain: true, opaque: true });
   },
